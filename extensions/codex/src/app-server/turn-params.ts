@@ -1,5 +1,6 @@
 import {
   buildTemporalContextText,
+  buildRequesterOriginContext,
   buildHarnessVisibleReplyGuidance,
   type EmbeddedRunAttemptParamsV2 as EmbeddedRunAttemptParams,
 } from "openclaw/plugin-sdk/agent-harness-runtime";
@@ -128,6 +129,10 @@ export async function buildTurnStartParams(
       value:
         params.hostCapabilities.activeComputerContext?.() ??
         "Current active computer: active_node=unknown (host presence unavailable)",
+    },
+    openclaw_task_origin: {
+      kind: "application",
+      value: buildRequesterOriginContext(params),
     },
     openclaw_source_delivery: {
       kind: "application",

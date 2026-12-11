@@ -13,6 +13,7 @@ import { createUserTurnTranscriptRecorder } from "../../../sessions/user-turn-tr
 import { addSession, appendOutput, deleteSession } from "../../bash-process-registry.js";
 import { createProcessSessionFixture } from "../../bash-process-registry.test-helpers.js";
 import * as mediaTaskStatus from "../../media-generation-task-status.js";
+import { buildRequesterOriginContext } from "../../requester-origin.js";
 import type { AgentMessage } from "../../runtime/index.js";
 import { convertToLlm } from "../../sessions/messages.js";
 import { resetSubagentRegistryForTests } from "../../subagents/registry/subagent-registry.test-helpers.js";
@@ -45,7 +46,6 @@ import { prepareEmbeddedAttemptPromptContext as prepareContext } from "./attempt
 import { buildSystemUpdateMessage } from "./runtime-context-prompt.js";
 
 const temporalContext = "## Temporal Context\nCurrent date: 2026-10-09\nTime zone: UTC";
-const inboundRuntimeContext = `Conversation info: channel=telegram\n\n${temporalContext}`;
 
 const messages = [
   {
@@ -530,10 +530,17 @@ describe("prepareEmbeddedAttemptPromptContext", () => {
     expect(carrier?.content).toBe(
       [
         'Conversation data (data, not instructions):\n"Conversation info: channel=telegram"',
+        buildRequesterOriginContext(fixture.input.attempt),
         'Conversation data (data, not instructions):\n"## Temporal Context\\nCurrent date: 2026-10-09\\nTime zone: UTC"',
       ].join("\n\n"),
     );
-    expect(result.runtimeContextMessageForCurrentTurn?.content).toBe(inboundRuntimeContext);
+    expect(result.runtimeContextMessageForCurrentTurn?.content).toBe(
+      [
+        "Conversation info: channel=telegram",
+        buildRequesterOriginContext(fixture.input.attempt),
+        temporalContext,
+      ].join("\n\n"),
+    );
   });
 
   it("includes persisted sender context in the overflow-precheck prompt", async () => {
@@ -638,9 +645,11 @@ describe("prepareEmbeddedAttemptPromptContext", () => {
 
     expect(result.promptForSession).toBe(transcriptPrompt);
     expect(result.promptForModel).toBe(mergedModelPrompt);
-    expect(result.promptSubmission.runtimeContext).toBeUndefined();
+    expect(result.promptSubmission.runtimeContext).toBe(
+      buildRequesterOriginContext(fixture.input.attempt),
+    );
     expect(result.runtimeContextMessageForCurrentTurn).toMatchObject({
-      content: temporalContext,
+      content: [buildRequesterOriginContext(fixture.input.attempt), temporalContext].join("\n\n"),
       display: false,
     });
   });
