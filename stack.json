@@ -1,7 +1,7 @@
 {
   "version": 5,
-  "prev": "4b215eed82237aea048c6dc1c68d7286077678ab",
-  "head": "4c0fd805eaf224d4dc169a6d8e1c5eb7745a2692",
+  "prev": "f3d42ef1b055432e98635c57f8c0ff004c611c4c",
+  "head": "1bff7ac965d1b00438d82129fa49d1f936f4d0f4",
   "applied": [
     "exec-session-key",
     "channel-admission-evidence",
@@ -12,11 +12,15 @@
     "progress-error-rollout",
     "native-completion-work-scope",
     "codex-thread-handoff",
-    "retained-thread-client"
+    "retained-thread-client",
+    "browser-security-component"
   ],
   "unapplied": [],
   "hidden": [],
   "patches": {
+    "browser-security-component": {
+      "oid": "1bff7ac965d1b00438d82129fa49d1f936f4d0f4"
+    },
     "channel-admission-evidence": {
       "oid": "3f67a821eb1874d75f46a8507c6db353d3befc9b"
     },
