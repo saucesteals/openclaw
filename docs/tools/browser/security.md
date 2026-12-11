@@ -68,3 +68,16 @@ it, the existing browser policy applies.
 
 A runtime config reload retires the current automatic grant. A fresh assistant
 turn prepares it again; ordinary policy-controlled browser access is unaffected.
+
+## Browser security updates
+
+Managed browser profiles allow background networking and component updates so
+Chrome can refresh certificate-revocation data such as CRLSets. Keep the browser
+binary updated too; a new executable alone does not prove a profile has current
+revocation data. Do not add `--disable-component-update` or
+`--disable-background-networking` to `browser.extraArgs` for persistent browsing.
+
+After upgrading from a release that disabled these updates, restart the managed
+browser while preserving its profile. Inspect CRLSet in `chrome://components`
+and verify affected sites fail with certificate errors, not unrelated network
+failures. This does not change the browser's certificate-validation policy.
