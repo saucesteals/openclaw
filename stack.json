@@ -1,7 +1,7 @@
 {
   "version": 5,
-  "prev": "e7cdc3457f964c3ddf909d7bca0e9ef22e2aabb0",
-  "head": "518cca03357a4eabae3c95bbbf19c651f522fb43",
+  "prev": "bda31b5c1c8b4fc07b6936e2ff996f5d9a0d34c7",
+  "head": "12266188d131ed1380a4a01139a00c6f2dc517cd",
   "applied": [
     "exec-session-key",
     "channel-admission-evidence",
@@ -9,7 +9,8 @@
     "xai-video15",
     "requester-origin-context",
     "no-reminder-disclaimer",
-    "progress-error-rollout"
+    "progress-error-rollout",
+    "native-completion-work-scope"
   ],
   "unapplied": [],
   "hidden": [],
@@ -22,6 +23,9 @@
     },
     "media-failure-status": {
       "oid": "4b08a9ccbdd59c8d634c081824064f60d90f10a5"
+    },
+    "native-completion-work-scope": {
+      "oid": "12266188d131ed1380a4a01139a00c6f2dc517cd"
     },
     "no-reminder-disclaimer": {
       "oid": "9b90c110fb0c21ddd3304c755c9adfacb42b5433"
