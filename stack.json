@@ -1,9 +1,15 @@
 {
   "version": 5,
-  "prev": "e829438e6f70579eb2b859a8afa0b18d4e0a2a2c",
-  "head": "d62c5728597f6dd708ac856b25befb3f62b1fca1",
-  "applied": [],
+  "prev": "c323e2196daf0725f926faab9b75cd11d5d4a83e",
+  "head": "a0690ade2bb7400ca0992d7c5c3c939e356b86ea",
+  "applied": [
+    "exec-session-key"
+  ],
   "unapplied": [],
   "hidden": [],
-  "patches": {}
+  "patches": {
+    "exec-session-key": {
+      "oid": "a0690ade2bb7400ca0992d7c5c3c939e356b86ea"
+    }
+  }
 }
