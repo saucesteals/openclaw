@@ -314,16 +314,18 @@ An explicit tool model remains selected; the Grok 4.3 examples below are overrid
     - Additional model: `xai/grok-imagine-video-1.5`
     - Classic modes: text-to-video, image-to-video, reference-image generation,
       remote video edit, and remote video extension
-    - Video 1.5 mode: image-to-video only, with exactly one first-frame image
+    - Video 1.5 modes: text-to-video, first/last-frame image-to-video, and up to
+      7 reference images combined with optional first and last frames
     - Aspect ratios: `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`;
-      classic and Video 1.5 image-to-video inherit the source image ratio when
-      omitted
-    - Resolutions: classic `480P`/`720P`; Video 1.5 also supports `1080P`; all
+      plain single-image input inherits the source image ratio when omitted;
+      reference/last-frame modes default to `16:9`
+    - Resolutions: classic `480P`/`720P`; Video 1.5 text/single-image modes also
+      support `1080P`; reference/last-frame modes use `480P`/`720P`; all
       generation modes default to `480P`
     - Duration: 1-15 seconds for generation/image-to-video, 1-10 seconds when
       using classic `reference_image` roles, 2-10 seconds for classic extension
-    - Reference-image generation: set `imageRoles` to `reference_image` for
-      every supplied image; xAI accepts up to 7 such images
+    - Reference-image generation: set `imageRoles` to `reference_image`; xAI
+      accepts up to 7 such images. Classic requires every image to use this role
     - Video edit/extend inherit the input video's aspect ratio and resolution;
       those operations do not accept geometry overrides
     - Default operation timeout: 600 seconds unless `video_generate.timeoutMs`
@@ -337,7 +339,7 @@ An explicit tool model remains selected; the Grok 4.3 examples below are overrid
 
     Video 1.5 also recognizes xAI's `grok-imagine-video-1.5-preview` and
     `grok-imagine-video-1.5-2026-05-30` identifiers. OpenClaw forwards the
-    selected identifier unchanged, but applies the same image-only validation.
+    selected identifier unchanged and applies the same 1.5 input validation.
 
     To use xAI as the default video provider:
 

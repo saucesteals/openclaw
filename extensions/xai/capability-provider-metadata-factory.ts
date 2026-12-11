@@ -100,10 +100,14 @@ function createXaiVideoGenerationMode(resolutions: string[]) {
 }
 
 const XAI_VIDEO_15_CAPABILITIES = {
+  generate: {
+    maxVideos: 1,
+    ...createXaiVideoGenerationMode(["480P", "720P", "1080P"]),
+  },
   imageToVideo: {
     enabled: true,
     maxVideos: 1,
-    maxInputImages: 1,
+    maxInputImages: 9,
     ...createXaiVideoGenerationMode(["480P", "720P", "1080P"]),
   },
   videoToVideo: {
@@ -134,7 +138,7 @@ export function createXaiVideoGenerationProviderMetadata(
     catalogByModel: {
       [XAI_VIDEO_15_MODEL]: {
         capabilities: XAI_VIDEO_15_CAPABILITIES,
-        modes: ["imageToVideo"],
+        modes: ["generate", "imageToVideo"],
       },
     },
     isConfiguredAsync: (ctx) =>

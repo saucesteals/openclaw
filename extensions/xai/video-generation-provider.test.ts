@@ -101,9 +101,10 @@ it("releases submission before polling, waits on pending, then downloads", async
 it("advertises 1.5 capabilities and preserves aliases, resolution and source aspect ratio", async () => {
   const provider = build();
   const capabilities = {
+    generate: { maxVideos: 1, maxDurationSeconds: 15 },
     imageToVideo: {
       enabled: true,
-      maxInputImages: 1,
+      maxInputImages: 9,
       maxDurationSeconds: 15,
       resolutions: ["480P", "720P", "1080P"],
     },
@@ -114,7 +115,7 @@ it("advertises 1.5 capabilities and preserves aliases, resolution and source asp
     models: ["grok-imagine-video", model15],
   });
   expect(provider.catalogByModel?.[model15]).toMatchObject({
-    modes: ["imageToVideo"],
+    modes: ["generate", "imageToVideo"],
     capabilities,
   });
   for (const [index, model] of models15.entries()) {
@@ -128,11 +129,45 @@ it("advertises 1.5 capabilities and preserves aliases, resolution and source asp
       resolution: index ? "1080P" : undefined,
       inputImages: [asset("first.png", index ? "first_frame" : undefined)],
     });
-    const body = request(index).body;
+    const body = request(index * 2).body;
     expect(body.image).toEqual(asset("first.png"));
     expect(body).toMatchObject({ model, duration: 15, resolution: index ? "1080p" : "480p" });
     expect(body).not.toHaveProperty("aspect_ratio");
     expect(result.model).toBe(model);
+
+    complete();
+    await generate({
+      model,
+      durationSeconds: 15,
+      resolution: "1080P",
+      ...(index
+        ? {
+            inputImages: [
+              asset("first.png", "first_frame"),
+              asset("last.png", "last_frame"),
+              ...Array.from({ length: 7 }, (_, reference) =>
+                asset(`reference-${reference}.png`, "reference_image"),
+              ),
+            ],
+          }
+        : {}),
+    });
+    const alternate = request(index * 2 + 1).body;
+    expect(alternate).toMatchObject({
+      model,
+      duration: 15,
+      aspect_ratio: "16:9",
+      resolution: index ? "720p" : "1080p",
+    });
+    if (index) {
+      expect(alternate.image).toEqual(asset("first.png"));
+      expect(alternate.last_frame).toEqual(asset("last.png"));
+      expect(alternate.reference_images).toEqual(
+        Array.from({ length: 7 }, (_, reference) => asset(`reference-${reference}.png`)),
+      );
+    } else {
+      expect(alternate).not.toHaveProperty("image");
+    }
   }
 });
 
@@ -143,14 +178,20 @@ it.each<[Partial<VideoGenerationRequest>, string]>([
     { inputImages: [asset("ref.png", "reference_image"), asset("first.png", "first_frame")] },
     "xAI reference-image video generation requires every image role to be reference_image.",
   ],
-  [{ model: model15 }, `${error15} requires exactly one first-frame image.`],
   [
-    { model: models15[1], inputImages: [asset("ref.png", "reference_image")] },
-    `${error15} supports only an ordinary or first_frame image.`,
+    {
+      model: model15,
+      inputImages: [asset("last.png", "last_frame"), asset("other.png", "last_frame")],
+    },
+    "xAI video generation supports at most one last-frame image.",
+  ],
+  [
+    { model: models15[1], inputImages: [asset("ref.png", "unknown")] },
+    "xAI video generation supports only first_frame, last_frame, and reference_image roles.",
   ],
   [
     { model: models15[2], inputImages: [asset("first.png"), asset("second.png", "first_frame")] },
-    `${error15} requires exactly one first-frame image.`,
+    "xAI image-to-video generation supports at most one first-frame image.",
   ],
   [
     { model: model15, inputVideos: [asset("input.mp4")] },
