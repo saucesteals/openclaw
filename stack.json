@@ -1,13 +1,17 @@
 {
   "version": 5,
-  "prev": "c323e2196daf0725f926faab9b75cd11d5d4a83e",
-  "head": "a0690ade2bb7400ca0992d7c5c3c939e356b86ea",
+  "prev": "4e0b842d6e8ca869e493f5160c2aee9ab42b5c68",
+  "head": "3f67a821eb1874d75f46a8507c6db353d3befc9b",
   "applied": [
-    "exec-session-key"
+    "exec-session-key",
+    "channel-admission-evidence"
   ],
   "unapplied": [],
   "hidden": [],
   "patches": {
+    "channel-admission-evidence": {
+      "oid": "3f67a821eb1874d75f46a8507c6db353d3befc9b"
+    },
     "exec-session-key": {
       "oid": "a0690ade2bb7400ca0992d7c5c3c939e356b86ea"
     }
