@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { afterEach, assert, expect, it, vi } from "vitest";
 import {
   clearRuntimeConfigSnapshot,
@@ -12,6 +13,7 @@ import {
   resetGatewayWorkAdmission,
   tryBeginGatewayRootWorkAdmission,
 } from "../process/gateway-work-admission.js";
+import { AsyncWorkScope, trackAsyncWork } from "../shared/async-work-scope.js";
 import { withOpenClawTestState } from "../test-utils/openclaw-test-state.js";
 import { createTestAdmittedRunContext } from "./admitted-run-context.test-support.js";
 import {
@@ -90,7 +92,16 @@ it.each(["source-replaced", "released", "gateway-closed", "settled"] as const)(
         } else {
           custody.settleExecution();
           expect(getActiveGatewayRootWorkCount()).toBe(0);
-          expect(runWithAgentHarnessCompletionCustody(custody, scope, () => true)).toBe(true);
+          const foreground = new AsyncWorkScope();
+          const resumeForeground = foreground.run(() => AsyncLocalStorage.snapshot());
+          await foreground.drain();
+          await expect(
+            resumeForeground(() =>
+              runWithAgentHarnessCompletionCustody(custody!, scope, () =>
+                trackAsyncWork(() => true),
+              ),
+            ),
+          ).resolves.toBe(true);
         }
         expect(() => emit({ stream: "assistant", data: { text: "Late result" } })).toThrow();
         expect(received).toHaveBeenCalledOnce();
