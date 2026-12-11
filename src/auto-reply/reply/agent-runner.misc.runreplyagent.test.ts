@@ -810,7 +810,7 @@ describe("runReplyAgent messaging tool dedupe", () => {
 it.each([
   ["unrelated cron jobs", "I'll remind you tomorrow morning.", false],
   ["a failed cron store read", "I'll remind you after lunch.", true],
-] as const)("appends a guard note with %s", async (_label, text, readFailed) => {
+] as const)("preserves the authored reply with %s", async (_label, text, readFailed) => {
   if (readFailed) {
     loadCronStoreMock.mockRejectedValueOnce(new Error("store read failed"));
   } else {
@@ -834,11 +834,7 @@ it.each([
     successfulCronAdds: 0,
   });
   const result = await channelRun("telegram", "chat", { context: { Surface: "telegram" } }).run();
-  expectReplyText(
-    result,
-    text +
-      "\n\nNote: I did not schedule a reminder in this turn, so this will not trigger automatically.",
-  );
+  expectReplyText(result, text);
 });
 
 it.each([false, true])("enforces fallback <final> tags (memory flush=%s)", async (memoryFlush) => {

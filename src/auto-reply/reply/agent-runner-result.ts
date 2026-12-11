@@ -108,12 +108,12 @@ export async function finalizeReplyAgentRun(
         storePath,
       } = current;
       const { autoCompactionCount, runResult, verboseEnabled } = accounting;
-      const { completedSourceReplyDelivery, guardedReplyPayloads, responseUsageLine } = prepared;
+      const { completedSourceReplyDelivery, replyPayloads, responseUsageLine } = prepared;
       let { activeSessionEntry } = prepared;
 
       // Prepend verbose operational notices. Model fallback notices are prepared
       // earlier so they pass through normal reply threading and stream-dedupe.
-      let finalPayloads = guardedReplyPayloads;
+      let finalPayloads = replyPayloads;
       const prefixNotices: ReplyPayload[] = [];
 
       if (verboseEnabled && activeIsNewSession) {
@@ -259,8 +259,7 @@ export async function finalizeReplyAgentRun(
           ? ""
           : (recoverablePendingFinalText ?? "");
         // Committed text/media needs no second delivery state machine; other parts still do.
-        const canUseLocalTranscript =
-          isInternalSourceReplyChannel(sessionCtx) && !prepared.reminderNoteAppended;
+        const canUseLocalTranscript = isInternalSourceReplyChannel(sessionCtx);
         const sendableFinalPayloads = recoverySourceReplyPolicy.suppressDelivery
           ? []
           : finalPayloads.filter((payload) => {

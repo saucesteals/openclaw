@@ -84,7 +84,7 @@ async function prepare(lane: "ordinary" | "queued" = "ordinary") {
   if (lane === "ordinary") {
     const prepared = await prepareReplyAgentPayloads({ context, accounting });
     return prepared.kind === "continue"
-      ? prepared.guardedReplyPayloads
+      ? prepared.replyPayloads
       : prepared.value
         ? [prepared.value]
         : [];
