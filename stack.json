@@ -1,83 +1,9 @@
 {
   "version": 5,
-  "prev": "aa7deeca026cf94f54649d2bdc1b464e99eee36c",
-  "head": "ffb008df8005103b5b1691ce6ff1796088bf1b70",
-  "applied": [
-    "feat-exec-session-key",
-    "fix-channel-admission-evidence",
-    "fix-media-completion-tools",
-    "fix-media-failure-status",
-    "fix-media-selected-delivery",
-    "fix-xai-video15-inputs",
-    "fix-request-origin-context",
-    "custom-no-reminder-disclaimer",
-    "fix-progress-error-rollout",
-    "fix-codex-installer-alias",
-    "fix-child-completion-origin-schema",
-    "fix-native-completion-work-scope",
-    "fix-codex-thread-handoff",
-    "fix-retained-thread-client-affinity",
-    "fix-browser-security-component-updates",
-    "fix-ui-lazy-update-failure-report",
-    "raise-image-pixel-limit",
-    "version-bump"
-  ],
+  "prev": "3fc88df146d3d334635b654c9ba3427bbaa1b0a1",
+  "head": "b556fdf457b026574bf0f1e7b4914b15f3f179ce",
+  "applied": [],
   "unapplied": [],
   "hidden": [],
-  "patches": {
-    "custom-no-reminder-disclaimer": {
-      "oid": "fb28e104d2bb6fb16657079575201ba857e8b639"
-    },
-    "feat-exec-session-key": {
-      "oid": "3b2a22a915b148a450efcfeac691b93d89e537d4"
-    },
-    "fix-browser-security-component-updates": {
-      "oid": "7b546e6d030fcc9b554d5696a0fe558142f17a4b"
-    },
-    "fix-channel-admission-evidence": {
-      "oid": "86f6ff87d1e06457e362e53ac781da90e63bf3eb"
-    },
-    "fix-child-completion-origin-schema": {
-      "oid": "3195c43c2ba55994c21a0e4143d45b1b459f2e32"
-    },
-    "fix-codex-installer-alias": {
-      "oid": "06eecb363cf93cbcfc5ddf14739b26cb41892355"
-    },
-    "fix-codex-thread-handoff": {
-      "oid": "bc03f945cfb78ccdd4a34d8a3ae5cd2ee9e85ef7"
-    },
-    "fix-media-completion-tools": {
-      "oid": "dcb034dccb3bb62b94f168abe2ea83db703895fb"
-    },
-    "fix-media-failure-status": {
-      "oid": "cfc8385a6d5e24942941f284e89467f9fed59a3c"
-    },
-    "fix-media-selected-delivery": {
-      "oid": "b0b3ae4f87bd0491eeee7a357f9997659390e759"
-    },
-    "fix-native-completion-work-scope": {
-      "oid": "e0ba840c53e5803dbfa9545cac9f3cd0476add6e"
-    },
-    "fix-progress-error-rollout": {
-      "oid": "1e13b2479fd0b942e0a2f346ada2d8f62b76040b"
-    },
-    "fix-request-origin-context": {
-      "oid": "2381c4786c5353fe0a7e8566db27518b90773a7f"
-    },
-    "fix-retained-thread-client-affinity": {
-      "oid": "2e345f48a00563973fe9f52b8764c9e176bd1ded"
-    },
-    "fix-ui-lazy-update-failure-report": {
-      "oid": "56d4fa9fc0c291be9b6a80ca04fb07ddd647290b"
-    },
-    "fix-xai-video15-inputs": {
-      "oid": "d1769162bf66ba9964ef7f660dc9f14037d2607e"
-    },
-    "raise-image-pixel-limit": {
-      "oid": "f78a8982d2755b39741cb7fa46a9ed67d4b4bb53"
-    },
-    "version-bump": {
-      "oid": "ffb008df8005103b5b1691ce6ff1796088bf1b70"
-    }
-  }
+  "patches": {}
 }

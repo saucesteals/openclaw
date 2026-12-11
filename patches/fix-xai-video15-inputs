@@ -1,7 +1,0 @@
-Bottom: 23c65c77a0591b596ec43efb167c01d2e77ecc01
-Top:    dde31c9e3062a0fe9ddd4a661a96fbdb50d97a19
-Author: Jarvis <jarvis@sauce.sh>
-Date:   2026-11-08 02:30:20 -0800
-
-fix(xai): support video 1.5 frame and reference inputs
-

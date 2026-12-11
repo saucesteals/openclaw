@@ -1,7 +1,0 @@
-Bottom: df411468addc482040bdb3c7b3a9947d6ca2b662
-Top:    23c65c77a0591b596ec43efb167c01d2e77ecc01
-Author: Jarvis <jarvis@sauce.sh>
-Date:   2026-11-08 02:30:20 -0800
-
-fix(media): preserve selected final artifacts through recovery
-
