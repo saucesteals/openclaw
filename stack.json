@@ -1,7 +1,7 @@
 {
   "version": 5,
-  "prev": "bda31b5c1c8b4fc07b6936e2ff996f5d9a0d34c7",
-  "head": "12266188d131ed1380a4a01139a00c6f2dc517cd",
+  "prev": "c38d441e5a83daf0b90c3b8cf5abba2f7685ed45",
+  "head": "79a49de1f752d9f98e42040b228a1cfdf0a49062",
   "applied": [
     "exec-session-key",
     "channel-admission-evidence",
@@ -10,13 +10,17 @@
     "requester-origin-context",
     "no-reminder-disclaimer",
     "progress-error-rollout",
-    "native-completion-work-scope"
+    "native-completion-work-scope",
+    "codex-thread-handoff"
   ],
   "unapplied": [],
   "hidden": [],
   "patches": {
     "channel-admission-evidence": {
       "oid": "3f67a821eb1874d75f46a8507c6db353d3befc9b"
+    },
+    "codex-thread-handoff": {
+      "oid": "79a49de1f752d9f98e42040b228a1cfdf0a49062"
     },
     "exec-session-key": {
       "oid": "a0690ade2bb7400ca0992d7c5c3c939e356b86ea"
