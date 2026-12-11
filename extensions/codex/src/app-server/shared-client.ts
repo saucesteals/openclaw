@@ -29,6 +29,9 @@ import {
 import type * as codexAuth from "./auth-types.js";
 import {
   ensureCodexAppServerClientRuntime,
+  hasCodexAppServerLiveThread,
+  isCodexAppServerLiveThreadClaimed,
+  isCodexAppServerLiveThreadProtected,
   hasCodexAppServerThreadOwnership,
   recordCodexAppServerAuthHandoff,
 } from "./client-runtime.js";
@@ -167,6 +170,8 @@ export function readCodexAppServerClientDesktopGeneration(
 }
 
 export type CodexAppServerClientOptions = {
+  /** Exact native owner of this conversation, never a general-pool preference. */
+  boundThread?: { clientId: string; threadId: string };
   startOptions?: CodexAppServerStartOptions;
   pluginConfig?: CodexPluginConfig;
   timeoutMs?: number;
@@ -478,10 +483,31 @@ async function acquireSharedCodexAppServerClient(
     expectedRuntimeArtifact: options?.expectedRuntimeArtifact,
   });
   const key = keyFor(startOptions);
-  const entry = getOrCreateSharedClientEntry(state, key);
-  entry.closeWhenIdle = false;
+  const boundThread = leased ? options?.boundThread : undefined;
+  const boundClient = boundThread
+    ? [...state.liveClients].find((client) => client.getInstanceId() === boundThread.clientId)
+    : undefined;
+  const boundEntry = boundClient ? state.entriesByClient.get(boundClient) : undefined;
+  const canResumeBoundOwner = () =>
+    boundThread !== undefined &&
+    boundClient !== undefined &&
+    boundEntry?.client === boundClient &&
+    boundEntry.ready &&
+    boundEntry.key === key &&
+    !boundClient.getCloseError() &&
+    hasCodexAppServerLiveThread(boundClient, boundThread.threadId) &&
+    !isCodexAppServerLiveThreadClaimed(boundClient, boundThread.threadId) &&
+    isCodexAppServerLiveThreadProtected(boundClient, boundThread.threadId);
+  // A retired client can still own the conversation's native background work.
+  // Reuse only its already-qualified exact key; never return it to the pool.
+  const retainedOwner =
+    boundEntry && state.clients.get(key) !== boundEntry && canResumeBoundOwner();
+  const entry = retainedOwner ? boundEntry : getOrCreateSharedClientEntry(state, key);
+  if (!retainedOwner) {
+    entry.closeWhenIdle = false;
+  }
   const releasePendingAcquire = retainSharedClientEntry(entry, "pendingAcquires");
-  const startedCallback = options?.onStartedClient;
+  const startedCallback = retainedOwner ? undefined : options?.onStartedClient;
   if (startedCallback) {
     entry.onStartedClientCallbacks.add(startedCallback);
     if (entry.client) {
@@ -517,6 +543,35 @@ async function acquireSharedCodexAppServerClient(
       abandonSignal,
       "codex app-server authentication timed out",
     );
+    if (retainedOwner) {
+      const assertBoundOwner = () => {
+        assertCurrent();
+        if (!canResumeBoundOwner()) {
+          throw new Error("Codex bound conversation client changed during acquisition");
+        }
+      };
+      assertBoundOwner();
+      const authHandoff = await withCodexAppServerAcquireDeadline(
+        resolveRemainingAcquireTimeout(timeoutMs, startedAt),
+        applyCodexAppServerAuthProfile({
+          client,
+          agentDir,
+          authProfileId: usesNativeAuth || preparedAuth?.kind === "api-key" ? null : authProfileId,
+          preparedAuth,
+          authRequirement,
+          startOptions,
+          config: options?.config,
+          ...(authProfileStore ? { authProfileStore } : {}),
+          assertCurrent: assertBoundOwner,
+        }),
+        abandonSignal,
+        "codex app-server bound conversation authentication timed out",
+      );
+      assertBoundOwner();
+      recordCodexAppServerAuthHandoff(client, authHandoff);
+      options?.onStartedClient?.(client);
+      assertBoundOwner();
+    }
     // Later leases of the same keyed client may carry fresher config; the
     // runtime install itself stays one-per-physical-client.
     ensureCodexAppServerClientRuntime(client, {
