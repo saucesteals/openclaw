@@ -1,10 +1,11 @@
 {
   "version": 5,
-  "prev": "4e0b842d6e8ca869e493f5160c2aee9ab42b5c68",
-  "head": "3f67a821eb1874d75f46a8507c6db353d3befc9b",
+  "prev": "406f50022f899003e5bcae06f04303f1501c138f",
+  "head": "4b08a9ccbdd59c8d634c081824064f60d90f10a5",
   "applied": [
     "exec-session-key",
-    "channel-admission-evidence"
+    "channel-admission-evidence",
+    "media-failure-status"
   ],
   "unapplied": [],
   "hidden": [],
@@ -14,6 +15,9 @@
     },
     "exec-session-key": {
       "oid": "a0690ade2bb7400ca0992d7c5c3c939e356b86ea"
+    },
+    "media-failure-status": {
+      "oid": "4b08a9ccbdd59c8d634c081824064f60d90f10a5"
     }
   }
 }
