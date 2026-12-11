@@ -1,7 +1,7 @@
 {
   "version": 5,
-  "prev": "b25a9975f407401e9a4721d51a1bfd821edee8cc",
-  "head": "20735320e54ecb8e65042614279be9390f7f9301",
+  "prev": "5a0628bb7b9d0676bf96b89a329b13761244508a",
+  "head": "10d8ded3a4c00ce99a8a15af21bd0e6e606e49c6",
   "applied": [
     "exec-session-key",
     "channel-admission-evidence",
@@ -14,7 +14,8 @@
     "codex-thread-handoff",
     "retained-thread-client",
     "browser-security-component",
-    "image-pixel-limit"
+    "image-pixel-limit",
+    "version-bump"
   ],
   "unapplied": [],
   "hidden": [],
@@ -51,6 +52,9 @@
     },
     "retained-thread-client": {
       "oid": "4c0fd805eaf224d4dc169a6d8e1c5eb7745a2692"
+    },
+    "version-bump": {
+      "oid": "10d8ded3a4c00ce99a8a15af21bd0e6e606e49c6"
     },
     "xai-video15": {
       "oid": "2b285de922618e4b599252cf6488d62595312de3"
