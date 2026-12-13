@@ -6,6 +6,7 @@ import {
 } from "../../agents/harness/host-private-capabilities.js";
 import { bindPreparedToolAuthority } from "../../agents/harness/tool-authority-preparation.js";
 import { isIngressAdoptionLostError } from "../../channels/message/ingress-drain.js";
+import { projectConfigOntoRuntimeSourceSnapshot } from "../../config/runtime-source-projection.js";
 import { logVerbose } from "../../globals.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { diagnosticLogger } from "../../logging/diagnostic-runtime.js";
@@ -246,16 +247,17 @@ export async function runActiveReplySteer(
       return await fallback("injection_unavailable");
     }
     assertReadCurrent();
-    // A different participant's ordinary guild message owns a separate task.
-    // Native acceptance consumes steering, so it cannot later be replayed if
-    // the model answers only the newest request. Keep custody in the FIFO queue.
+    // Discord requires an explicit opt-in: the runtime defaults an omitted flag to true.
+    // Explicit false still follows the configured queue/reject policy below.
     if (
       isInboundUserMessage &&
       (followupRun.originatingChannel ?? followupRun.run.messageProvider) === "discord" &&
       params.sessionCtx.ChatType === "channel" &&
       resolveCommandTurnContext(params.sessionCtx).kind === "normal" &&
       followupRun.run.config.messages?.queue?.allowCollaborativeSteering !== false &&
-      hasReplySteeringRequesterMismatch(followupRun, activeReplyOperation)
+      hasReplySteeringRequesterMismatch(followupRun, activeReplyOperation) &&
+      projectConfigOntoRuntimeSourceSnapshot(followupRun.run.config).messages?.queue
+        ?.allowCollaborativeSteering === undefined
     ) {
       return await fallback("independent-request", injectionTarget.runId);
     }
