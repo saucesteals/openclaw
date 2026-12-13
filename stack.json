@@ -1,7 +1,7 @@
 {
   "version": 5,
-  "prev": "5a0628bb7b9d0676bf96b89a329b13761244508a",
-  "head": "10d8ded3a4c00ce99a8a15af21bd0e6e606e49c6",
+  "prev": "5970b47b6872f0c603e7927847f2b686eeee3806",
+  "head": "20735320e54ecb8e65042614279be9390f7f9301",
   "applied": [
     "exec-session-key",
     "channel-admission-evidence",
@@ -14,10 +14,11 @@
     "codex-thread-handoff",
     "retained-thread-client",
     "browser-security-component",
-    "image-pixel-limit",
+    "image-pixel-limit"
+  ],
+  "unapplied": [
     "version-bump"
   ],
-  "unapplied": [],
   "hidden": [],
   "patches": {
     "browser-security-component": {
