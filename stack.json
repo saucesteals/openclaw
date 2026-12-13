@@ -1,7 +1,7 @@
 {
   "version": 5,
-  "prev": "88a6558ddfb9d9bf5f2c9e6b744f4cf908200b84",
-  "head": "bda18ce2f3ac4c1604613dc5fc47f0dfece8c8cb",
+  "prev": "cc8c85ee18912a96c673fbf19ce9089a8ceb8716",
+  "head": "58f5f3b589bf3f16ef3d517d844e4d5249d5b0e9",
   "applied": [
     "exec-session-key",
     "channel-admission-evidence",
@@ -15,10 +15,11 @@
     "retained-thread-client",
     "browser-security-component",
     "image-pixel-limit",
-    "discord-collaborative-steering",
+    "discord-collaborative-steering"
+  ],
+  "unapplied": [
     "version-bump"
   ],
-  "unapplied": [],
   "hidden": [],
   "patches": {
     "browser-security-component": {
