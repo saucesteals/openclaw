@@ -438,6 +438,7 @@ export function createExecTool(defaults?: RunnerExecToolDefaults) {
           pluginEnv: resolvedExecEnvState?.pluginEnv,
           storeEnv: host === "gateway" ? storeEnv.env : undefined,
           storeSecretEnv: useSecretEgress ? storeEnv.secretSentinels : undefined,
+          sessionKey: defaults?.sessionKey,
           ...preparedRunEnvironment,
           scratchEnv: await requestPreparation.prepareScratchEnv(host),
           warnings,
