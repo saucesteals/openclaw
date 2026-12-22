@@ -366,6 +366,10 @@ Slack-only:
   so busy channels keep no orphaned tool log above the reply. Transient deletion
   failures are retried with backoff. Error finals keep the draft as the record
   of the failed turn.
+- With `streaming.progress.toolProgress: true`, failed tools appear immediately
+  in the compact progress preview but roll out as newer activity arrives. Only
+  pending approvals stay pinned. Plans leave room for at least one activity row
+  unless approvals fill the window.
 - Final media, error, and explicit-reply payloads cancel pending previews
   without flushing a new draft, then use normal delivery.
 
