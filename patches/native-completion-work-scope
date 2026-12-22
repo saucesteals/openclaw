@@ -1,7 +1,7 @@
-Bottom: 52ce377a9d96059ce700562243fd40bcb6f95942
-Top:    76846beb89fc8ae70566998aa91909a5efa4f0cd
+Bottom: bbb7a57c7ff725e87f7fed4e301ff6ed4b10b5ba
+Top:    66675daa05327dc910a7a972aac37788367d53cd
 Author: Jarvis <jarvis@sauce.sh>
-Date:   2026-12-10 19:12:55 -0800
+Date:   2026-12-21 20:21:45 -0800
 
-fix(sauce): native completion work scope
+fix(agents): detach retained completion from settled foreground work
 
