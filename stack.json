@@ -1,8 +1,9 @@
 {
   "version": 5,
-  "prev": "cb5f4d825f6481b73d31f640c2c1ea55714cafe4",
-  "head": "60c50ebea017e82e8c57d40d52df4cc17f7c0af1",
-  "applied": [
+  "prev": "166de708ac1a0d00c320be0cadb42fdf016fc3e7",
+  "head": "d62c5728597f6dd708ac856b25befb3f62b1fca1",
+  "applied": [],
+  "unapplied": [
     "exec-session-key",
     "channel-admission-evidence",
     "media-failure-status",
@@ -18,7 +19,6 @@
     "discord-collaborative-steering",
     "version-bump"
   ],
-  "unapplied": [],
   "hidden": [],
   "patches": {
     "browser-security-component": {
