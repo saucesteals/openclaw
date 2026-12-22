@@ -15,6 +15,7 @@ import {
 } from "../plugins/runtime/gateway-request-scope.js";
 import { retainGatewayRootWorkAdmissionContinuationScope } from "../process/gateway-work-admission.js";
 import { isIncognitoSessionKey } from "../routing/session-key.js";
+import { runOutsideAsyncWorkScope } from "../shared/async-work-scope.js";
 import { createDeferredCore } from "../shared/deferred.js";
 import { resolveGlobalSingleton } from "../shared/global-singleton.js";
 import {
@@ -286,9 +287,11 @@ async function captureAgentHarnessCompletionCustodyOwner(
       scope,
       run(run) {
         assertCurrent();
-        return !executionSettled && root
-          ? root.runSync(() => captured.run(() => runInRequester(run)))
-          : captured.run(() => runInRequester(run));
+        return runOutsideAsyncWorkScope(() =>
+          !executionSettled && root
+            ? root.runSync(() => captured.run(() => runInRequester(run)))
+            : captured.run(() => runInRequester(run)),
+        );
       },
       emit(run) {
         assertCurrent();
