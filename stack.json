@@ -1,6 +1,6 @@
 {
   "version": 5,
-  "prev": "17fbdfa443f92ee567a94fea4b4150c8bc128caf",
+  "prev": "bd420c570e8a1c97b6a3405a1b9f3e38630dfa25",
   "head": "4e882cc85c9cdf290bb08eec6f75edcd60e52f1d",
   "applied": [
     "exec-session-key",
@@ -18,9 +18,7 @@
     "discord-collaborative-steering",
     "logs-startup"
   ],
-  "unapplied": [
-    "version-bump"
-  ],
+  "unapplied": [],
   "hidden": [],
   "patches": {
     "browser-security-component": {
@@ -61,9 +59,6 @@
     },
     "retained-thread-client": {
       "oid": "4def60f750709dfbb867f5ed4c7f6d56fc1ab01f"
-    },
-    "version-bump": {
-      "oid": "60c50ebea017e82e8c57d40d52df4cc17f7c0af1"
     },
     "xai-video15": {
       "oid": "bc68ad05912c057d0469934991d70ccad08d7814"
