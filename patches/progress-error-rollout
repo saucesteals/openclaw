@@ -1,7 +1,7 @@
-Bottom: 2eea400d6a93510aef6ba4cd0724bcd23fcfb69b
-Top:    52ce377a9d96059ce700562243fd40bcb6f95942
+Bottom: 9b91024b0fc5c7ade004f9af96a2058881338506
+Top:    bbb7a57c7ff725e87f7fed4e301ff6ed4b10b5ba
 Author: Jarvis <jarvis@sauce.sh>
-Date:   2026-12-10 19:12:55 -0800
+Date:   2026-12-21 20:21:43 -0800
 
-fix(sauce): progress error rollout
+fix(streaming): let completed errors roll off the progress display
 
