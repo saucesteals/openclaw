@@ -71,7 +71,7 @@ describe("image ops Rastermill adapter", () => {
       expect(photonModuleFactory).not.toHaveBeenCalled();
     });
 
-    it("scopes the larger source admission to media understanding", async () => {
+    it("passes the configured source admission to media understanding", async () => {
       const actualRastermill = await vi.importActual<typeof import("rastermill")>("rastermill");
       const encode = vi.fn(async () => ({
         data: Buffer.from("jpeg"),
@@ -150,7 +150,7 @@ describe("image ops Rastermill adapter", () => {
       );
     });
 
-    it("admits phone-sized JPEG headers only to the bounded downscale path", async () => {
+    it("admits JPEG headers up to 100 MP while respecting an explicit lower bound", async () => {
       const { createImageProcessor, MAX_IMAGE_INPUT_PIXELS } = await import("./image-ops.js");
       const { createImageProcessorWithPixelLimits } = await import("./image-processor.js");
       const phonePhoto = jpegWithDimensions(4536, 8064);
@@ -160,7 +160,15 @@ describe("image ops Rastermill adapter", () => {
           outputPixels: MAX_IMAGE_INPUT_PIXELS,
         });
 
-      await expect(createImageProcessor().probe(phonePhoto)).resolves.toBeNull();
+      await expect(
+        createImageProcessor().probe(jpegWithDimensions(10000, 10000)),
+      ).resolves.toMatchObject({
+        width: 10000,
+        height: 10000,
+      });
+      await expect(
+        createImageProcessor().probe(jpegWithDimensions(10000, 10001)),
+      ).resolves.toBeNull();
       await expect(createDownscaleProcessor().probe(phonePhoto)).resolves.toMatchObject({
         width: 4536,
         height: 8064,

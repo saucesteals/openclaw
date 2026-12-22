@@ -2,9 +2,9 @@ import { createRastermill, type ImageExecutionMode } from "rastermill";
 import { resolveSystemBin } from "../infra/resolve-system-bin.js";
 import { resolvePreferredOpenClawTmpDir } from "../infra/tmp-openclaw-dir.js";
 
-export const MAX_IMAGE_INPUT_PIXELS = 25_000_000;
+export const MAX_IMAGE_INPUT_PIXELS = 100_000_000;
 
-export const MAX_IMAGE_DOWNSCALE_SOURCE_PIXELS = 64_000_000;
+export const MAX_IMAGE_DOWNSCALE_SOURCE_PIXELS = MAX_IMAGE_INPUT_PIXELS;
 
 export type ImageProcessorPixelLimits = { inputPixels: number; outputPixels: number };
 
