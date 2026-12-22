@@ -1,7 +1,7 @@
-Bottom: 7adf643de6ce5b0227760ae0f7eefdc938bbb7d3
-Top:    2eea400d6a93510aef6ba4cd0724bcd23fcfb69b
+Bottom: 5d647cd839d0240a9656032258d7ab175d03a965
+Top:    9b91024b0fc5c7ade004f9af96a2058881338506
 Author: Jarvis <jarvis@sauce.sh>
-Date:   2026-12-10 19:12:54 -0800
+Date:   2026-12-21 20:21:41 -0800
 
-fix(sauce): no reminder disclaimer
+fix(replies): avoid reminder notices on ordinary follow-ups
 
