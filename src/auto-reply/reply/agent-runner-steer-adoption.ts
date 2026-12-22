@@ -6,6 +6,7 @@ import {
 } from "../../agents/harness/host-private-capabilities.js";
 import { bindPreparedToolAuthority } from "../../agents/harness/tool-authority-preparation.js";
 import { isIngressAdoptionLostError } from "../../channels/message/ingress-drain.js";
+import { projectConfigOntoRuntimeSourceSnapshot } from "../../config/runtime-source-projection.js";
 import { logVerbose } from "../../globals.js";
 import { formatErrorMessage } from "../../infra/errors.js";
 import { diagnosticLogger } from "../../logging/diagnostic-runtime.js";
@@ -274,7 +275,9 @@ export async function runActiveReplySteer(
       params.sessionCtx.ChatType === "channel" &&
       resolveCommandTurnContext(params.sessionCtx).kind === "normal" &&
       followupRun.run.config.messages?.queue?.allowCollaborativeSteering !== false &&
-      hasReplySteeringRequesterMismatch(followupRun, activeReplyOperation)
+      hasReplySteeringRequesterMismatch(followupRun, activeReplyOperation) &&
+      projectConfigOntoRuntimeSourceSnapshot(followupRun.run.config).messages?.queue
+        ?.allowCollaborativeSteering === undefined
     ) {
       return await fallback("independent-request", injectionTarget.runId);
     }

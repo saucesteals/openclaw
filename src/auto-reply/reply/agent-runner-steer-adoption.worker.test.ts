@@ -2,6 +2,8 @@ import { expectDefined } from "@openclaw/normalization-core/expect";
 import { afterEach, expect, it, vi } from "vitest";
 import { createDeferred, withinTest } from "../../../test/helpers/promise.js";
 import { createTestOperatorAuthority } from "../../agents/admitted-run-context.test-support.js";
+import { applyMessageDefaults } from "../../config/defaults.js";
+import { captureRuntimeConfigWithSource } from "../../config/runtime-config-capture-state.js";
 import { setRuntimeConfigSnapshot } from "../../config/runtime-snapshot.js";
 import { upsertSessionEntryCore } from "../../config/sessions/session-accessor.js";
 import type { OpenClawConfig } from "../../config/types.openclaw.js";
@@ -305,11 +307,12 @@ it.for([
   },
 );
 
-it.for([undefined, true])(
+it.for([undefined, false])(
   "retains other Discord requesters without consuming their requests (collaboration=%s)",
   async (allowCollaborativeSteering, { signal }) => {
     await withOpenClawTestState({ scenario: "minimal" }, async () => {
       const key = "agent:main:discord-request-retention";
+      const source = { messages: { queue: { allowCollaborativeSteering } } };
       const original = createQueueTestRun({
         prompt: "find instrumental music",
         messageId: "original",
@@ -322,7 +325,7 @@ it.for([undefined, true])(
         chatType: "channel",
         conversationId: "room",
         senderId: "alice",
-        config: { messages: { queue: { allowCollaborativeSteering } } },
+        config: captureRuntimeConfigWithSource(applyMessageDefaults(source), source),
       });
       const { operation, fingerprint } = await prepareOperation(original);
       const injected: string[] = [];
@@ -389,6 +392,7 @@ it.for([undefined, true])(
 it.for([
   { sender: "alice", command: false },
   { sender: "alice", command: true },
+  { sender: "bob", command: false },
   { sender: "bob", command: true },
 ])(
   "preserves existing steering rules for sender=$sender explicit=$command",
@@ -442,9 +446,10 @@ it.for([
             },
           }),
         );
-        expect(injected).toEqual(sender === "alice" ? [run.prompt] : []);
+        const shouldSteer = sender === "alice" || !command;
+        expect(injected).toEqual(shouldSteer ? [run.prompt] : []);
         operation.complete();
-        if (sender !== "alice") {
+        if (!shouldSteer) {
           await withinTest(followed.promise, signal);
         }
         await run.controllerInput?.settlement.promise;
