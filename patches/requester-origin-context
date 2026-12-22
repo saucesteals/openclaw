@@ -1,7 +1,7 @@
-Bottom: ccbae1ea1cf013cfddad8da6721928456a28db1b
-Top:    7adf643de6ce5b0227760ae0f7eefdc938bbb7d3
+Bottom: c0ed94dfb21c452c1159e2a1f9162a3ad5deabdd
+Top:    5d647cd839d0240a9656032258d7ab175d03a965
 Author: Jarvis <jarvis@sauce.sh>
-Date:   2026-12-10 19:12:53 -0800
+Date:   2026-12-21 20:21:39 -0800
 
-fix(sauce): requester origin context
+fix(agents): preserve requester attribution across delegated turns
 
