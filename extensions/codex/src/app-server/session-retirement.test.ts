@@ -89,7 +89,14 @@ async function fixture(retire = withSessionDeletion, initialIdentity = session, 
     clientId: client.getInstanceId(),
     cwd: "/repo",
   };
-  const request = vi.spyOn(client, "request").mockResolvedValue({ status: "unsubscribed" });
+  const confirmUnload = () =>
+    harness.send({ method: "thread/closed", params: { threadId: binding.threadId } });
+  const request = vi.spyOn(client, "request").mockImplementation(async (method) => {
+    if (method === "thread/unsubscribe") {
+      confirmUnload();
+    }
+    return { status: "unsubscribed" };
+  });
   const release = vi.fn();
   vi.spyOn(sharedClients, "retainSharedCodexAppServerClientByInstanceId").mockImplementation(
     async (clientId) => (clientId === binding.clientId ? { client, release } : undefined),
@@ -130,7 +137,18 @@ async function fixture(retire = withSessionDeletion, initialIdentity = session, 
       { threadId: binding.threadId },
       { timeoutMs: 5_000, assertCurrent: expect.any(Function) },
     );
-  return { store, binding, client, remove, request, resume, seed, release, expectUnsubscribe };
+  return {
+    store,
+    binding,
+    client,
+    remove,
+    request,
+    resume,
+    seed,
+    release,
+    expectUnsubscribe,
+    confirmUnload,
+  };
 }
 
 it("context reset rejects a claimed native thread before invoking the session transaction", async () => {
@@ -209,6 +227,7 @@ it.each(["resume-first", "unsubscribe-first"])(
         if (method === "thread/unsubscribe") {
           entered.resolve();
           await release.promise;
+          f.confirmUnload();
         }
         return {};
       });

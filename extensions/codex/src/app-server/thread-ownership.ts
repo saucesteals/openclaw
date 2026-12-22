@@ -7,10 +7,13 @@ import {
   unsubscribeCodexThreadBestEffort,
 } from "./attempt-client-cleanup.js";
 import {
+  hasCodexAppServerLiveThread,
   isCodexAppServerLiveThreadClaimed,
+  isCodexAppServerLiveThreadProtected,
   releaseCodexAppServerLiveThread,
   retainCodexAppServerLiveThread,
 } from "./client-runtime.js";
+import { waitForCodexThreadUnload } from "./client-thread-closure.js";
 import type { CodexAppServerLiveThreadOwnership } from "./client-thread-owner.js";
 import type { CodexAppServerClient } from "./client.js";
 import type {
@@ -157,41 +160,61 @@ export async function releaseCodexAppServerBindingSubscription(
   }
   try {
     if (
-      await releaseCodexAppServerLiveThread(
-        clientLease.client,
-        binding.threadId,
-        options.assertCurrent,
-        options.withCurrent,
-      )
+      isCodexAppServerLiveThreadClaimed(clientLease.client, binding.threadId) ||
+      isCodexAppServerLiveThreadProtected(clientLease.client, binding.threadId)
     ) {
-      return;
-    }
-    options.assertCurrent?.();
-    if (isCodexAppServerLiveThreadClaimed(clientLease.client, binding.threadId)) {
       throw new Error(
         `Codex thread ${binding.threadId} has an active run; stop it before changing its owner.`,
       );
     }
-    if (!options.allowUntracked && binding.conversationIncognito !== true) {
+    if (
+      !options.allowUntracked &&
+      binding.conversationIncognito !== true &&
+      !hasCodexAppServerLiveThread(clientLease.client, binding.threadId)
+    ) {
       return;
     }
-    const unsubscribed = await unsubscribeCodexThreadBestEffort(clientLease.client, {
-      threadId: binding.threadId,
-      timeoutMs: CODEX_APP_SERVER_UNSUBSCRIBE_TIMEOUT_MS,
-      assertCurrent: options.assertCurrent,
-      withCurrent: options.withCurrent,
-    });
-    if (!unsubscribed) {
-      await closeCodexStartupClientBestEffort(clientLease.client);
-      throw new CodexAppServerUnsafeSubscriptionError(
-        `Codex retired thread subscription could not be released: ${binding.threadId}`,
-      );
+    const release = async () => {
+      if (
+        await releaseCodexAppServerLiveThread(
+          clientLease.client,
+          binding.threadId,
+          options.assertCurrent,
+          options.withCurrent,
+        )
+      ) {
+        return;
+      }
+      options.assertCurrent?.();
+      if (!options.allowUntracked && binding.conversationIncognito !== true) {
+        return;
+      }
+      const unsubscribed = await unsubscribeCodexThreadBestEffort(clientLease.client, {
+        threadId: binding.threadId,
+        timeoutMs: CODEX_APP_SERVER_UNSUBSCRIBE_TIMEOUT_MS,
+        assertCurrent: options.assertCurrent,
+        withCurrent: options.withCurrent,
+      });
+      if (!unsubscribed) {
+        await closeCodexStartupClientBestEffort(clientLease.client);
+        throw new CodexAppServerUnsafeSubscriptionError(
+          `Codex retired thread subscription could not be released: ${binding.threadId}`,
+        );
+      }
+    };
+    if (binding.clientId !== options.retainedClientId) {
+      await waitForCodexThreadUnload({
+        client: clientLease.client,
+        threadId: binding.threadId,
+        assertCurrent: options.assertCurrent,
+        withCurrent: options.withCurrent,
+        release,
+      });
+    } else {
+      await release();
     }
   } finally {
-    await clientLease.release(
-      binding.clientId !== options.retainedClientId &&
-        !isCodexAppServerLiveThreadClaimed(clientLease.client, binding.threadId),
-    );
+    void clientLease.release();
   }
 }
 

@@ -1,5 +1,8 @@
+import { racePromiseWithAbortSignal } from "openclaw/plugin-sdk/time-runtime";
 import { defineCodexBuildState } from "../build-state.js";
 import type { CodexAppServerClient } from "./client.js";
+import { isJsonObject } from "./protocol.js";
+import { CodexAppServerScopedRequestRejectedError } from "./rpc-error.js";
 
 export const CODEX_THREAD_UNLOAD_CONFIRMATION_TIMEOUT_MS = 10_000;
 
@@ -49,4 +52,55 @@ export function wasCodexAppServerThreadClosed(
   threadId: string,
 ): boolean {
   return closureState.closedThreadsByClient.get(client)?.has(threadId) === true;
+}
+
+export async function waitForCodexThreadUnload(params: {
+  client: CodexAppServerClient;
+  threadId: string;
+  assertCurrent?: () => void;
+  withCurrent?: (write: () => void) => Promise<void>;
+  release: () => Promise<void>;
+}): Promise<void> {
+  const signal = AbortSignal.timeout(CODEX_THREAD_UNLOAD_CONFIRMATION_TIMEOUT_MS);
+  const completion = Promise.withResolvers<void>();
+  let unloaded = wasCodexAppServerThreadClosed(params.client, params.threadId);
+  const confirm = () => {
+    unloaded = true;
+    completion.resolve();
+  };
+  const stopWatching = params.client.addNotificationHandler((notification) => {
+    if (
+      notification.method === "thread/closed" &&
+      isJsonObject(notification.params) &&
+      notification.params.threadId === params.threadId
+    ) {
+      confirm();
+    }
+  });
+  const stopExit = params.client.addTransportExitHandler(confirm);
+  try {
+    await params.release();
+    if (!unloaded) {
+      try {
+        const response = await params.client.request(
+          "thread/unsubscribe",
+          { threadId: params.threadId },
+          { signal, assertCurrent: params.assertCurrent, withCurrent: params.withCurrent },
+        );
+        if (isJsonObject(response) && response.status === "notLoaded") {
+          confirm();
+        }
+      } catch (error) {
+        if (!unloaded || error instanceof CodexAppServerScopedRequestRejectedError) {
+          throw error;
+        }
+      }
+    }
+    if (!unloaded) {
+      await racePromiseWithAbortSignal(completion.promise, signal, (aborted) => aborted.reason);
+    }
+  } finally {
+    stopWatching();
+    stopExit();
+  }
 }
