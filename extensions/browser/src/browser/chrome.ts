@@ -606,8 +606,6 @@ async function launchOpenClawChromeLocked(
       "--no-first-run",
       "--no-default-browser-check",
       "--disable-sync",
-      "--disable-background-networking",
-      "--disable-component-update",
       "--disable-features=Translate,MediaRouter",
       "--disable-session-crashed-bubble",
       "--hide-crash-restore-bubble",
