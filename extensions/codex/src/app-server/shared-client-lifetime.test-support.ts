@@ -12,6 +12,7 @@ import type { CodexAppServerStartOptions } from "./config.js";
 import { codexNativeSubagentMonitorRuntime } from "./native-subagent-monitor.js";
 import { createCodexTestBindingStore } from "./session-binding.test-helpers.js";
 import { withCodexSessionDescendantCancellation } from "./session-cancellation.js";
+import { registerSharedClientAffinityTests } from "./shared-client-affinity.test-support.js";
 import { registerSharedClientAuthRefreshTests } from "./shared-client-auth-refresh.test-support.js";
 import { waitForCodexAppServerClientExit } from "./shared-client-lifecycle.js";
 import {
@@ -39,6 +40,7 @@ export function registerSharedClientLifetimeTests(
   rejectAuth: (error: Error) => void,
 ) {
   registerSharedClientAuthRefreshTests();
+  registerSharedClientAffinityTests(rejectAuth, sendInitializeResult);
 
   it.each(["shared", "isolated"] as const)(
     "joins %s transport startup and closes a client returned after the startup deadline",
@@ -201,6 +203,17 @@ export function registerSharedClientLifetimeTests(
           callerRetains,
         );
         expect(client.getCloseError()).toBeUndefined();
+        if (!callerRetains) {
+          const request = JSON.parse(harness.writes.at(-1)!);
+          expect(request.method).toBe("thread/unsubscribe");
+          harness.send({ id: request.id, result: { status: "unsubscribed" } });
+          await setImmediate();
+          expect(settled).toBe(false);
+          harness.send({ method: "thread/closed", params: { threadId: "previous-thread" } });
+          await releasing;
+          expect(settled).toBe(true);
+          expect(client.getCloseError()).toBeUndefined();
+        }
       } finally {
         unsubscribe.resolve();
         releaseLeasedSharedCodexAppServerClient(client);

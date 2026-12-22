@@ -91,7 +91,17 @@ export async function startCodexAttemptRuntime(resources: CodexAttemptResources)
       appServer: pluginAppServer,
       pluginConfig,
       computerUseConfig,
-      clientOptions,
+      clientOptions: {
+        ...clientOptions,
+        ...(connection.mutable.startupBinding?.clientId
+          ? {
+              boundThread: {
+                clientId: connection.mutable.startupBinding.clientId,
+                threadId: connection.mutable.startupBinding.threadId,
+              },
+            }
+          : {}),
+      },
       ...(runtimeArtifactRequest ? { runtimeArtifactRequest } : {}),
       startupAuthAccountCacheKey,
       startupEnvApiKeyCacheKey,
