@@ -110,7 +110,7 @@ it("advertises 1.5 capabilities and preserves aliases, resolution and source asp
     },
     imageToVideo: {
       enabled: true,
-      maxInputImages: 1,
+      maxInputImages: 9,
       maxDurationSeconds: 15,
       resolutions: ["480P", "720P", "1080P"],
       supportsAspectRatio: false,
@@ -133,7 +133,11 @@ it("advertises 1.5 capabilities and preserves aliases, resolution and source asp
   for (const [index, model] of models15.entries()) {
     expect(
       await provider.resolveModelCapabilities?.({ provider: "xai", model, cfg: {} }),
-    ).toMatchObject(capabilities);
+    ).toMatchObject(
+      model === models15[3]
+        ? { ...capabilities, imageToVideo: { ...capabilities.imageToVideo, maxInputImages: 1 } }
+        : capabilities,
+    );
     complete();
     const result = await generate({
       model,
@@ -148,6 +152,30 @@ it("advertises 1.5 capabilities and preserves aliases, resolution and source asp
     expect(body).not.toHaveProperty("aspect_ratio");
     expect(result.model).toBe(model);
   }
+  const references = Array.from({ length: 7 }, (_, i) => asset(`ref-${i}.png`, "reference_image"));
+  const inputImages = [
+    asset("first.png", "first_frame"),
+    asset("last.png", "last_frame"),
+    ...references,
+  ];
+  expect(
+    await provider.resolveModelCapabilities?.({
+      provider: "xai",
+      model: model15,
+      cfg: {},
+      inputImageRoles: inputImages.map((image) => image.role),
+    }),
+  ).toMatchObject({ imageToVideo: { maxInputImages: 9, resolutions: ["480P", "720P"] } });
+  complete();
+  await generate({ model: model15, durationSeconds: 15, resolution: "1080P", inputImages });
+  expect(request(models15.length).body).toMatchObject({
+    image: asset("first.png"),
+    last_frame: asset("last.png"),
+    reference_images: references.map(({ url }) => ({ url })),
+    duration: 15,
+    aspect_ratio: "16:9",
+    resolution: "720p",
+  });
 });
 
 it.each(models15)("generates prompt-only %s at 1080p", async (model) => {
@@ -171,8 +199,19 @@ it.each<[Partial<VideoGenerationRequest>, string]>([
     "xAI reference-image video generation requires every image role to be reference_image.",
   ],
   [
-    { model: models15[1], inputImages: [asset("ref.png", "reference_image")] },
-    `${error15} supports only an ordinary or first_frame image.`,
+    {
+      model: model15,
+      inputImages: [asset("last.png", "last_frame"), asset("other.png", "last_frame")],
+    },
+    "xAI video generation supports at most one last-frame image.",
+  ],
+  [
+    { model: models15[3], inputImages: [asset("ref.png", "reference_image")] },
+    "xAI grok-imagine-video-1.5-lite supports only an ordinary or first_frame image.",
+  ],
+  [
+    { model: models15[1], inputImages: [asset("ref.png", "unknown")] },
+    "xAI video generation supports only first_frame, last_frame, and reference_image roles.",
   ],
   [
     { model: models15[2], inputImages: [asset("first.png"), asset("second.png", "first_frame")] },

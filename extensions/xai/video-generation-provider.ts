@@ -34,6 +34,7 @@ import {
   XAI_VIDEO_DEFAULT_TIMEOUT_MS,
   createXaiVideoGenerationProviderMetadata,
   isXaiReferenceImageRole,
+  isXaiVideo15Lite,
   isXaiVideo15Model,
 } from "./capability-provider-metadata-factory.js";
 
@@ -99,26 +100,44 @@ function resolveResolution(
 }
 
 function prepareCreateRequest(req: VideoGenerationRequest) {
-  if (isXaiVideo15Model(req.model)) {
-    if ((req.inputVideos?.length ?? 0) > 0) {
-      throw new Error("xAI grok-imagine-video-1.5 does not support video inputs.");
-    }
-    const role = normalizeOptionalString(req.inputImages?.[0]?.role)?.toLowerCase();
-    if (role !== undefined && role !== "first_frame") {
-      throw new Error("xAI grok-imagine-video-1.5 supports only an ordinary or first_frame image.");
-    }
-  }
+  const isVideo15 = isXaiVideo15Model(req.model);
   const inputImages = req.inputImages ?? [];
-  const hasReferenceImages = inputImages.some(isReferenceImage);
-  if (hasReferenceImages && !inputImages.every(isReferenceImage)) {
+  const firstFrames = inputImages.filter((input) => {
+    const role = normalizeOptionalString(input.role)?.toLowerCase();
+    return role === undefined || role === "first_frame";
+  });
+  const lastFrames = inputImages.filter(
+    (input) => normalizeOptionalString(input.role)?.toLowerCase() === "last_frame",
+  );
+  const referenceImages = inputImages.filter(isReferenceImage);
+  if (isVideo15 && (req.inputVideos?.length ?? 0) > 0) {
+    throw new Error("xAI grok-imagine-video-1.5 does not support video inputs.");
+  }
+  if (firstFrames.length + lastFrames.length + referenceImages.length !== inputImages.length) {
+    throw new Error(
+      "xAI video generation supports only first_frame, last_frame, and reference_image roles.",
+    );
+  }
+  if (isXaiVideo15Lite(req.model) && (lastFrames.length || referenceImages.length)) {
+    throw new Error(
+      "xAI grok-imagine-video-1.5-lite supports only an ordinary or first_frame image.",
+    );
+  }
+  if (!isVideo15 && lastFrames.length > 0) {
+    throw new Error("xAI last_frame inputs require grok-imagine-video-1.5.");
+  }
+  if (!isVideo15 && referenceImages.length > 0 && firstFrames.length > 0) {
     throw new Error(
       "xAI reference-image video generation requires every image role to be reference_image.",
     );
   }
-  if (!hasReferenceImages && inputImages.length > 1) {
+  if (firstFrames.length > 1) {
     throw new Error("xAI image-to-video generation supports at most one first-frame image.");
   }
-  if (hasReferenceImages && inputImages.length > 7) {
+  if (lastFrames.length > 1) {
+    throw new Error("xAI video generation supports at most one last-frame image.");
+  }
+  if (referenceImages.length > 7) {
     throw new Error("xAI reference-image video generation supports at most 7 reference images.");
   }
   if ((req.inputVideos?.length ?? 0) > 1) {
@@ -155,22 +174,28 @@ function prepareCreateRequest(req: VideoGenerationRequest) {
     };
   }
 
-  const inputImage = hasReferenceImages ? undefined : inputImages[0];
+  const referenceMode = referenceImages.length > 0 || lastFrames.length > 0;
   const imageUrl = resolveImageSourceUrl(
-    inputImage,
+    firstFrames[0],
     "xAI image-to-video input is missing image data.",
   );
-  if (hasReferenceImages) {
-    body.reference_images = inputImages.map((image) => ({
+  if (referenceImages.length > 0) {
+    body.reference_images = referenceImages.map((image) => ({
       url: resolveImageSourceUrl(image, "xAI image-to-video input is missing image data."),
     }));
-  } else if (imageUrl) {
+  }
+  if (imageUrl) {
     body.image = { url: imageUrl };
   }
+  if (lastFrames[0]) {
+    body.last_frame = {
+      url: resolveImageSourceUrl(lastFrames[0], "xAI image-to-video input is missing image data."),
+    };
+  }
   body.duration =
-    resolveDurationSeconds(req.durationSeconds, 1, hasReferenceImages ? 10 : 15) ??
+    resolveDurationSeconds(req.durationSeconds, 1, referenceMode && !isVideo15 ? 10 : 15) ??
     XAI_VIDEO_DEFAULT_DURATION_SECONDS;
-  if (!imageUrl) {
+  if (!imageUrl || referenceMode) {
     const aspectRatio = normalizeOptionalString(req.aspectRatio);
     body.aspect_ratio =
       aspectRatio && XAI_VIDEO_ASPECT_RATIOS.has(aspectRatio)
@@ -179,11 +204,11 @@ function prepareCreateRequest(req: VideoGenerationRequest) {
   }
   body.resolution =
     resolveResolution(req.resolution, {
-      allow1080p: !hasReferenceImages && isXaiVideo15Model(req.model),
+      allow1080p: !referenceMode && isVideo15,
     }) ?? XAI_VIDEO_DEFAULT_RESOLUTION;
   return {
     body,
-    mode: hasReferenceImages ? "referenceToVideo" : "generate",
+    mode: referenceMode ? "referenceToVideo" : "generate",
     endpoint: "/videos/generations",
   };
 }

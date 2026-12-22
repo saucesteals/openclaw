@@ -124,7 +124,7 @@ const XAI_VIDEO_15_CAPABILITIES = {
   imageToVideo: {
     ...XAI_VIDEO_GENERATION_MODE,
     ...XAI_FIRST_FRAME_MODE,
-    maxInputImages: 1,
+    maxInputImages: 9,
     resolutions: ["480P", "720P", "1080P"],
   },
   videoToVideo: {
@@ -138,6 +138,10 @@ const XAI_VIDEO_15_MODEL_IDS = new Set([
   "grok-imagine-video-1.5-2026-05-30",
   "grok-imagine-video-1.5-lite",
 ]);
+
+export function isXaiVideo15Lite(model: string | undefined): boolean {
+  return normalizeOptionalString(model) === "grok-imagine-video-1.5-lite";
+}
 
 export function isXaiVideo15Model(model: string | undefined): boolean {
   const normalized = normalizeOptionalString(model);
@@ -179,6 +183,24 @@ export function createXaiVideoGenerationProviderMetadata(
     },
     resolveModelCapabilities: ({ model, inputImageRoles }) => {
       if (isXaiVideo15Model(model)) {
+        if (isXaiVideo15Lite(model)) {
+          return {
+            ...XAI_VIDEO_15_CAPABILITIES,
+            imageToVideo: { ...XAI_VIDEO_15_CAPABILITIES.imageToVideo, maxInputImages: 1 },
+          };
+        }
+        if (
+          inputImageRoles?.some((role) => role === "last_frame" || isXaiReferenceImageRole(role))
+        ) {
+          return {
+            ...XAI_VIDEO_15_CAPABILITIES,
+            imageToVideo: {
+              ...XAI_CLASSIC_VIDEO_GENERATION_MODE,
+              enabled: true,
+              maxInputImages: 9,
+            },
+          };
+        }
         return XAI_VIDEO_15_CAPABILITIES;
       }
       return inputImageRoles?.length === 1 && !isXaiReferenceImageRole(inputImageRoles[0])

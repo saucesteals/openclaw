@@ -314,18 +314,20 @@ An explicit tool model remains selected; the Grok 4.3 examples below are overrid
     - Additional model: `xai/grok-imagine-video-1.5`
     - Classic modes: text-to-video, image-to-video, reference-image generation,
       remote video edit, and remote video extension
-    - Video 1.5 modes: text-to-video or image-to-video with one first-frame image
-    - Text-to-video and classic reference-image generation accept `1:1`, `16:9`,
+    - Video 1.5 modes: text-to-video, first/last-frame image-to-video, and up to
+      7 reference images combined with optional first and last frames
+    - Text-to-video and reference or last-frame generation accept `1:1`, `16:9`,
       `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `21:9`, and `5:2` (default `16:9`).
-    - When animating a first-frame image, classic and Video 1.5 always use the
+    - When animating a single first-frame image, classic and Video 1.5 always use the
       source image's aspect ratio. `video_generate` reports a requested
       `aspectRatio` as ignored.
-    - Resolutions: classic `480P`/`720P`; Video 1.5 also supports `1080P`; all
+    - Resolutions: classic `480P`/`720P`; Video 1.5 text/single-image modes also
+      support `1080P`; reference/last-frame modes use `480P`/`720P`; all
       generation modes default to `480P`
     - Duration: 1-15 seconds for generation/image-to-video, 1-10 seconds when
       using classic `reference_image` roles, 2-10 seconds for classic extension
-    - Reference-image generation: set `imageRoles` to `reference_image` for
-      every supplied image; xAI accepts up to 7 such images
+    - Reference-image generation: set `imageRoles` to `reference_image`. OpenClaw
+      accepts up to 7 such images. Classic requires every image to use this role
     - Video edit/extend inherit the input video's aspect ratio and resolution;
       those operations do not accept geometry overrides
     - Default operation timeout: 600 seconds unless `video_generate.timeoutMs`
@@ -344,8 +346,8 @@ An explicit tool model remains selected; the Grok 4.3 examples below are overrid
     [xAI generation guide](https://docs.grok.com/developers/model-capabilities/video/generation)
     (checked December 7, 2026).
 
-    `grok-imagine-video-1.5-lite` uses the same text-to-video and single-image
-    validation and forwards `1080P` requests as `1080p`. Its 1080p output is
+    `grok-imagine-video-1.5-lite` accepts text or one starting image. It
+    forwards `1080P` requests as `1080p`. Its 1080p output is
     upscaled from 720p, not native, per the
     [xAI capability specification](https://docs.grok.com/developers/model-capabilities/video/overview#capabilities-and-specifications)
     (checked December 8, 2026).

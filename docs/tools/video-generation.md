@@ -487,13 +487,16 @@ OpenClaw does not append auto-detected providers.
     do not accept aspect-ratio or resolution overrides. Extension accepts 2-10
     seconds.
 
-    `grok-imagine-video-1.5` supports text-to-video or one first-frame image.
-    It supports 1-15 seconds and `480P`, `720P`, or `1080P`, defaulting to
-    `480P`; a first-frame image fixes the output aspect ratio. The preview
-    and dated 1.5 identifiers receive the same validation and are forwarded
-    unchanged. Prompt-only generation supports native `1080P`, as documented in
-    the [xAI generation guide](https://docs.grok.com/developers/model-capabilities/video/generation)
-    (checked December 7, 2026).
+    `grok-imagine-video-1.5` supports text-to-video, optional first/last frames,
+    and up to 7 `reference_image` inputs. Combine references with optional
+    `first_frame` and `last_frame` images for up to 9 inputs total. It supports
+    1-15 seconds and defaults to `480P`; text/single-image modes also support
+    `1080P`, while reference/last-frame modes use `480P` or `720P`. A single
+    first frame fixes the output aspect ratio. Reference and last-frame
+    modes default to `16:9`. The preview and dated 1.5 identifiers receive
+    the same validation and are forwarded unchanged. Prompt-only generation
+    supports native `1080P`, as documented in the
+    [xAI generation guide](https://docs.grok.com/developers/model-capabilities/video/generation).
 
   </Accordion>
   <Accordion title="Z.AI">
