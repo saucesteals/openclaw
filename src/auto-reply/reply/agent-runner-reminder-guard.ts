@@ -3,18 +3,8 @@ import { loadCronJobsStore } from "../../cron/store.js";
 import { copyReplyPayloadMetadata, isReplyPayloadStatusNotice } from "../reply-payload.js";
 import type { ReplyPayload } from "../types.js";
 
-const UNSCHEDULED_REMINDER_NOTE =
-  "Note: I did not schedule a reminder in this turn, so this will not trigger automatically.";
-
 const NO_REMINDER_CREATED_NOTE =
   "Note: I didn’t create a reminder or automation in this turn. Check whether it already exists before asking me to schedule it.";
-
-const REMINDER_COMMITMENT_PATTERNS: RegExp[] = [
-  /\b(?:i\s*['’]?ll|i will)\s+(?:make sure to\s+)?(?:remind|ping|follow up|follow-up|check (?:back|on)|circle back)\b/i,
-  /\b(?:i\s*['’]?ll|i will)\s+(?:make sure to\s+)?remember\s+to\s+(?:(?:remind|ping|follow up|follow-up|check (?:back|on)|circle back)\b|(?:set|create|schedule)\s+(?:a\s+)?reminder\b)/i,
-  /\b(?:i\s*['’]?ll|i will)\s+(?:make sure to\s+)?remember\b[^.!?]{0,160}?(?:\s+and(?:\s+then)?|,\s*(?:(?:and\s+)?then)?)\s+(?:(?:i\s*['’]?ll|i will|will)\s+)?(?:make sure to\s+)?(?:remind|ping|follow up|follow-up|check (?:back|on)|circle back|(?:set|create|schedule)\s+(?:a\s+)?reminder)\b/i,
-  /\b(?:i\s*['’]?ll|i will)\s+(?:set|create|schedule)\s+(?:a\s+)?reminder\b/i,
-];
 
 const SIMPLE_REMINDER_TIME =
   / (?:for|on|at)(?:(?: at)? (?:\d{1,2}(?::\d{2})?(?: ?[ap]m)?|today|tomorrow|tonight|noon|midnight|morning|afternoon|evening|(?:mon|tues|wednes|thurs|fri|satur|sun)days?)){1,3}$/;
@@ -24,24 +14,16 @@ const DIRECT_REMINDER_CONFIRMATIONS = [
 ];
 
 function resolveReminderNote(text: string, checkCompletion: boolean): string | undefined {
-  const normalized = normalizeLowercaseStringOrEmpty(text).trim();
-  if (
-    !normalized ||
-    normalized.includes(UNSCHEDULED_REMINDER_NOTE.toLowerCase()) ||
-    normalized.includes(NO_REMINDER_CREATED_NOTE.toLowerCase())
-  ) {
+  if (!checkCompletion) {
     return undefined;
   }
-  if (REMINDER_COMMITMENT_PATTERNS.some((pattern) => pattern.test(text))) {
-    return UNSCHEDULED_REMINDER_NOTE;
-  }
-  if (checkCompletion) {
-    const claim = normalized.replace(/[.!]$/, "").replace(SIMPLE_REMINDER_TIME, "");
-    if (DIRECT_REMINDER_CONFIRMATIONS.some((pattern) => pattern.test(claim))) {
-      return NO_REMINDER_CREATED_NOTE;
-    }
-  }
-  return undefined;
+  const claim = normalizeLowercaseStringOrEmpty(text)
+    .trim()
+    .replace(/[.!]$/, "")
+    .replace(SIMPLE_REMINDER_TIME, "");
+  return DIRECT_REMINDER_CONFIRMATIONS.some((pattern) => pattern.test(claim))
+    ? NO_REMINDER_CREATED_NOTE
+    : undefined;
 }
 
 export function hasUnbackedReminderCommitment(text: string, checkCompletion = false): boolean {

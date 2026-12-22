@@ -6,26 +6,11 @@ import {
 } from "./agent-runner-reminder-guard.js";
 
 describe("hasUnbackedReminderCommitment", () => {
-  it("matches temporal reminder commitments without flagging plain memory statements", () => {
-    expect(hasUnbackedReminderCommitment("I'll remind you tomorrow.")).toBe(true);
-    expect(hasUnbackedReminderCommitment("I'll remember to check on that tomorrow.")).toBe(true);
-    expect(hasUnbackedReminderCommitment("I'll remember and remind you tomorrow.")).toBe(true);
-    expect(hasUnbackedReminderCommitment("I will remember, then follow up next week.")).toBe(true);
-    expect(hasUnbackedReminderCommitment("I'll remember that and remind you tomorrow.")).toBe(true);
-    expect(hasUnbackedReminderCommitment("I'll remember that and will remind you tomorrow.")).toBe(
-      true,
+  it("preserves ordinary follow-up commitments", () => {
+    expect(hasUnbackedReminderCommitment("I'll remind you tomorrow.", true)).toBe(false);
+    expect(hasUnbackedReminderCommitment("I will remember, then follow up next week.", true)).toBe(
+      false,
     );
-    expect(hasUnbackedReminderCommitment("I'll remember this, then follow up next week.")).toBe(
-      true,
-    );
-    expect(hasUnbackedReminderCommitment("I'll remember that preference.")).toBe(false);
-    expect(hasUnbackedReminderCommitment("I'll remember the specifics.")).toBe(false);
-    expect(hasUnbackedReminderCommitment("I'll remember to use metric units for you.")).toBe(false);
-    expect(
-      hasUnbackedReminderCommitment(
-        "I'll remember to use metric units when answering distance questions.",
-      ),
-    ).toBe(false);
   });
 
   it.each([
@@ -84,7 +69,7 @@ describe("appendUnscheduledReminderNote", () => {
     expect(appendUnscheduledReminderNote([{ text: expected }], true)).toEqual([{ text: expected }]);
   });
 
-  it("preserves transcript ownership metadata when appending the guard note", () => {
+  it("preserves transcript ownership on future commitments", () => {
     const payload = setReplyPayloadMetadata(
       { text: "I'll remind you tomorrow." },
       { assistantTranscriptOwned: true },
@@ -92,7 +77,7 @@ describe("appendUnscheduledReminderNote", () => {
 
     const [guarded] = appendUnscheduledReminderNote([payload]);
 
-    expect(guarded?.text).toContain("I did not schedule a reminder");
+    expect(guarded).toBe(payload);
     expect(getReplyPayloadMetadata(guarded ?? {})).toEqual({
       assistantTranscriptOwned: true,
     });

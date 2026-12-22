@@ -739,27 +739,8 @@ describe("runReplyAgent messaging tool dedupe", () => {
   );
 });
 
-it.each([
-  ["unrelated cron jobs", "I'll remind you tomorrow morning.", false],
-  ["a failed cron store read", "I'll remind you after lunch.", true],
-] as const)("appends a guard note with %s", async (_label, text, readFailed) => {
-  if (readFailed) {
-    loadCronStoreMock.mockRejectedValueOnce(new Error("store read failed"));
-  } else {
-    loadCronStoreMock.mockResolvedValueOnce({
-      version: 1,
-      jobs: [
-        {
-          id: "unrelated-job",
-          name: "daily-news",
-          enabled: true,
-          sessionKey: "other-session",
-          createdAtMs: Date.now() - 60_000,
-          updatedAtMs: Date.now() - 60_000,
-        },
-      ],
-    });
-  }
+it("preserves an ordinary follow-up without reading cron state", async () => {
+  const text = "I'll remind you tomorrow morning.";
   runEmbeddedAgentMock.mockResolvedValueOnce({
     payloads: [{ text }],
     meta: {},
@@ -769,12 +750,8 @@ it.each([
     context: { Surface: "telegram" },
     reply: { sessionKey: "main" },
   }).run();
-  expect(loadCronStoreMock).toHaveBeenCalled();
-  expectReplyText(
-    result,
-    text +
-      "\n\nNote: I did not schedule a reminder in this turn, so this will not trigger automatically.",
-  );
+  expect(loadCronStoreMock).not.toHaveBeenCalled();
+  expectReplyText(result, text);
 });
 
 describe("completed reminder confirmations", () => {
