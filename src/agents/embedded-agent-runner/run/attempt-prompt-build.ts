@@ -26,6 +26,7 @@ import {
   resolveInternalEventPromptBody,
 } from "../../internal-events.js";
 import type { RuntimeContextFragment } from "../../internal-runtime-context.js";
+import { buildRequesterOriginContext } from "../../requester-origin.js";
 import { buildRuntimeFactsContext, omitCarriedSnapshots } from "../../runtime-facts-prompt.js";
 import type { AgentMessage } from "../../runtime/index.js";
 import type { AgentSession, SessionManager } from "../../sessions/index.js";
@@ -360,6 +361,9 @@ type PromptContextAttempt = Pick<
   | "contextTokenBudget"
   | "currentInboundContext"
   | "currentInboundEventKind"
+  | "requesterOrigin"
+  | "inputProvenance"
+  | "trigger"
   | "internalEvents"
   | "fallbackActive"
   | "runtimeContextFragments"
@@ -457,6 +461,9 @@ export async function prepareEmbeddedAttemptPromptContext(input: {
   const escapedProjection = !input.isRawModelRun && usesEscapedRuntimeContext(input.sessionVersion);
   const omitCarried = omitCarriedSnapshots(sessionMessages);
   const eventFragments: RuntimeContextFragment[] = [
+    ...(!input.isRawModelRun
+      ? [{ kind: "runtime-instruction" as const, text: buildRequesterOriginContext(attempt) }]
+      : []),
     ...buildAgentInternalEventContext(attempt.internalEvents),
     ...(attempt.runtimeContextFragments ?? []),
     ...omitCarried(input.systemPromptRuntimeContextFragments ?? []),

@@ -123,6 +123,7 @@ it("uses the configured user timezone on every turn without changing cron input"
   expect(firstTurn.input).toEqual(textInput("run exactly"));
   expect(firstTurn.additionalContext).toEqual({
     openclaw_active_computer: activeComputer,
+    openclaw_task_origin: application(expect.stringContaining('"requesterOrigin":null')),
     openclaw_source_delivery: sourceDelivery,
     openclaw_temporal_context: application(
       "## Temporal Context\nCurrent date: 2026-09-01\nTime zone: America/Los_Angeles\nFor the exact current time, use `session_status`.",

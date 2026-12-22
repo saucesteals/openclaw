@@ -46,6 +46,17 @@ surface and session root. Channels may use this capability to enable helper
 tools for restricted senders. Core remains responsible for authorization and
 containment. The same ID is advertised in Gateway `hello-ok.features.capabilities`.
 
+## Requester attribution in harness prompts
+
+`buildRequesterOriginContext` from `openclaw/plugin-sdk/agent-harness-runtime`
+projects the host-captured `requesterOrigin`, input provenance, and trigger into
+per-turn context. It does not resolve identity from the destination session,
+read permissions, or create an execution grant. A missing origin is emitted
+explicitly so warm native threads do not retain an earlier requester's identity.
+`delegatedCreatorProfileId` identifies the initiating human independently of a
+selected operator; its explicit `null` value means no human origin. Harnesses
+must use the captured origin rather than reconstructing it from sender labels.
+
 ## Resource profile
 
 `openclaw/plugin-sdk/resource-profile` exposes the host's read-only resource

@@ -121,6 +121,7 @@ export async function prepareWatchedSessionsHarnessContext(
 
 export { FAST_MODE_AUTO_PROGRESS_KIND } from "../auto-reply/reply-payload.js";
 export { buildTemporalContextText } from "../agents/date-time.js";
+export { buildRequesterOriginContext } from "../agents/requester-origin.js";
 export { projectProgressCardChannelUpdate } from "../session-cards/progress-card-channel-summary.js";
 export {
   isDeliveredMessageToolOnlySourceReplyResult,
