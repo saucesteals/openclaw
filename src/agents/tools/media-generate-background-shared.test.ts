@@ -29,7 +29,10 @@ import {
 import { createDeferredCore } from "../../shared/deferred.js";
 import { normalizeSessionDeliveryState } from "../../utils/delivery-context.shared.js";
 import type { DeliveryContext } from "../../utils/delivery-context.types.js";
-import { hasPendingGeneratedMediaTaskForSessionKey } from "../media-generation-activity.js";
+import {
+  findMediaGenerationOperation,
+  hasPendingGeneratedMediaTaskForSessionKey,
+} from "../media-generation-activity.js";
 import { createRequesterTranscriptWriter } from "../test-helpers/requester-transcript-writer.test-support.js";
 
 const subagentAnnounceDeliveryMocks = vi.hoisted(() => ({
@@ -514,7 +517,10 @@ describe("scheduleMediaGenerationTaskCompletion", () => {
   it("fails the media task when generation itself fails", async () => {
     const generationError = new Error("provider returned no images");
     const wakePending = createDeferredCore();
-    const { lifecycle, scheduled, schedule } = completionFixture(imageHandle("generation-error"));
+    const handle = imageHandle("generation-error");
+    const { lifecycle, scheduled, schedule } = completionFixture(handle);
+    const imageLifecycle = createImageMediaLifecycle();
+    lifecycle.failTaskRun.mockImplementation((params) => imageLifecycle.failTaskRun(params));
     lifecycle.wakeTaskCompletion.mockImplementation(async () => {
       await wakePending.promise;
       return { status: "delivered" };
@@ -527,11 +533,14 @@ describe("scheduleMediaGenerationTaskCompletion", () => {
 
     const backgroundWork = scheduled[0]?.();
     await vi.waitFor(() => expect(lifecycle.wakeTaskCompletion).toHaveBeenCalled());
-    expect(lifecycle.failTaskRun).not.toHaveBeenCalled();
+    expect(lifecycle.failTaskRun).toHaveBeenCalledWith({ handle, deferCleanup: true });
+    expect(findMediaGenerationOperation(handle.runId)).toMatchObject({ status: "failed" });
+    expect(findMediaGenerationOperation(handle.runId)?.endedAt).toBeUndefined();
     wakePending.resolve();
     await backgroundWork;
 
-    expect(lifecycle.failTaskRun).toHaveBeenCalledOnce();
+    expect(lifecycle.failTaskRun).toHaveBeenCalledTimes(2);
+    expect(findMediaGenerationOperation(handle.runId)?.endedAt).toEqual(expect.any(Number));
     expectCall(lifecycle.wakeTaskCompletion, {
       status: "error",
       result: "provider returned no images",

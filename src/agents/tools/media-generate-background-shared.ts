@@ -111,6 +111,7 @@ type CompleteMediaGenerationTaskRunParams = {
 
 type FailMediaGenerationTaskRunParams = {
   handle: MediaGenerationTaskHandle | null;
+  deferCleanup?: boolean;
 };
 
 type WakeMediaGenerationTaskCompletionParams = Omit<
@@ -401,6 +402,7 @@ export function scheduleMediaGenerationTaskCompletion(params: {
         clearMediaGenerationTaskRunContext(params.handle);
         return;
       }
+      params.lifecycle.failTaskRun({ handle: params.handle, deferCleanup: true });
       try {
         const wakeOutcome = await wakeMediaGenerationTaskCompletionWithRetry({
           handle: params.handle,
@@ -417,8 +419,9 @@ export function scheduleMediaGenerationTaskCompletion(params: {
         }
       } catch (wakeError) {
         reportFailure(`${params.toolName} failure wake failed`, { error: wakeError });
+      } finally {
+        params.lifecycle.failTaskRun({ handle: params.handle });
       }
-      params.lifecycle.failTaskRun({ handle: params.handle });
       return;
     }
 
@@ -542,11 +545,13 @@ export function createMediaGenerationTaskLifecycle(kind: "image" | "music" | "vi
       try {
         updateMediaGenerationOperation(params.handle.runId, {
           status: "failed",
-          endedAt: Date.now(),
+          ...(params.deferCleanup ? {} : { endedAt: Date.now() }),
           progressSummary: `${title} generation failed`,
         });
       } finally {
-        clearMediaGenerationTaskRunContext(params.handle);
+        if (!params.deferCleanup) {
+          clearMediaGenerationTaskRunContext(params.handle);
+        }
       }
     },
 
