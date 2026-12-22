@@ -1,7 +1,7 @@
-Bottom: 637d6181a43f62f0f5fb428717059179046e55af
-Top:    78ce5d02509cc03daee13e8e13b5a0fb18facc38
+Bottom: fd664322077c68ac3acc00d30bb9ecd2f74a1953
+Top:    1a25ef64ed1c3972b0b5d6ba461a4cfd8f2ef772
 Author: Jarvis <jarvis@sauce.sh>
-Date:   2026-12-10 19:12:58 -0800
+Date:   2026-12-21 20:21:50 -0800
 
-fix(sauce): browser security component updates
+fix(browser): keep Chromium security component updates enabled
 
