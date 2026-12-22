@@ -1,7 +1,7 @@
-Bottom: b6a9d29e370b4e2dfb995090645a5364d7e0592c
-Top:    04972ac84023250b658756c0003a13cf5df2acf6
+Bottom: d3f3efac8f824d8bb4cb553795714437375f6352
+Top:    7ef904bf859f5c99b7b8c761165ad13dbbf4b02e
 Author: Jarvis <jarvis@sauce.sh>
-Date:   2026-12-10 19:12:52 -0800
+Date:   2026-12-21 20:21:35 -0800
 
-fix(sauce): media failure status
+fix(media): publish failure before releasing completion context
 
