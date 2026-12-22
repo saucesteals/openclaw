@@ -1,7 +1,7 @@
 {
   "version": 5,
-  "prev": "4c0f9a42abcd57ece46e14254e2b28002b1ff2f6",
-  "head": "9ff5302bcd99e44899bba1abce8cf13f49cfd2b8",
+  "prev": "80ffe74ed8d9c19d58ca8411f3f60322df7b8097",
+  "head": "2bb606f398282dfc8a5d96f428c764f72355249f",
   "applied": [
     "exec-session-key",
     "channel-admission-evidence",
@@ -14,10 +14,10 @@
     "codex-thread-handoff",
     "retained-thread-client",
     "browser-security-component",
-    "image-pixel-limit"
+    "image-pixel-limit",
+    "discord-collaborative-steering"
   ],
   "unapplied": [
-    "discord-collaborative-steering",
     "version-bump"
   ],
   "hidden": [],
@@ -32,7 +32,7 @@
       "oid": "9fc7b13433b50aaf5546a6c92ffaa0039675a419"
     },
     "discord-collaborative-steering": {
-      "oid": "58f5f3b589bf3f16ef3d517d844e4d5249d5b0e9"
+      "oid": "2bb606f398282dfc8a5d96f428c764f72355249f"
     },
     "exec-session-key": {
       "oid": "fff7e66d970812f244bf15c5891b4b4ccaeca8ae"
