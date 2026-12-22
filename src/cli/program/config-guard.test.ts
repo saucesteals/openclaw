@@ -386,7 +386,6 @@ describe("ensureConfigReady", () => {
 
   it.each([
     ["update status", 0],
-    ["logs", 0],
     ["", 1],
   ])("prepares %s with %s preflight calls", async (command, expectedPreflightCalls) => {
     await runGuard(command);
@@ -395,12 +394,15 @@ describe("ensureConfigReady", () => {
     if (expectedPreflightCalls > 0) {
       expect(preflightMock).toHaveBeenCalledWith({ gateway: false });
     }
-    if (command === "logs") {
-      expect(readSnapshotMock).toHaveBeenCalledWith({
-        observe: false,
-        pluginValidation: "core-only",
-      });
-    }
+  });
+
+  it("validates core config without recording health or running a preflight", async () => {
+    await guard("browser extension install", { validateConfigOnly: true });
+    expect(preflightMock).not.toHaveBeenCalled();
+    expect(readSnapshotMock).toHaveBeenCalledWith({
+      observe: false,
+      pluginValidation: "core-only",
+    });
   });
 
   it.each([true, false])("retires non-Gateway preflight resources with valid=%s", async (valid) => {

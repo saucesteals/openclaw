@@ -394,7 +394,7 @@ export const cliCommandCatalog: readonly CliCommandCatalogEntry[] = [
       policy: { configGuard: "skip", loadPlugins: "never", networkProxy: "bypass" },
     }),
   ),
-  { commandPath: ["logs"], policy: { networkProxy: "bypass" } },
+  { commandPath: ["logs"], policy: PASSIVE_STARTUP_POLICY },
   { commandPath: ["mcp"], policy: { networkProxy: "bypass" } },
   {
     commandPath: ["mcp", "serve"],

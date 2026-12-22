@@ -25,7 +25,7 @@ import {
 } from "../../state/openclaw-state-db-schema-policy.js";
 import { resolveOpenClawStateSqlitePath } from "../../state/openclaw-state-db.paths.js";
 
-const ALLOWED_INVALID_COMMANDS = new Set(["audit", "doctor", "logs", "health", "help", "status"]);
+const ALLOWED_INVALID_COMMANDS = new Set(["audit", "doctor", "health", "help", "status"]);
 const ALLOWED_INVALID_GATEWAY_SUBCOMMANDS = new Set([
   "run",
   "status",
@@ -130,7 +130,6 @@ export async function ensureConfigReady(params: {
     !isManagedNodeRuntime &&
     commandName !== "config" &&
     commandName !== "health" &&
-    commandName !== "logs" &&
     commandName !== "sessions" &&
     !isRestartController &&
     !(commandName === "update" && subcommandName === "status");
@@ -192,8 +191,7 @@ export async function ensureConfigReady(params: {
     preflightCache = preflightResult.pluginCache;
   }
 
-  const isPassiveConfigOnly = params.validateConfigOnly || commandName === "logs";
-  const configSnapshotOptions = isPassiveConfigOnly
+  const configSnapshotOptions = params.validateConfigOnly
     ? ({ observe: false, pluginValidation: "core-only" } as const)
     : isManagedNodeRuntime || commandName === "status" || isRestartController
       ? ({ observe: false } as const)

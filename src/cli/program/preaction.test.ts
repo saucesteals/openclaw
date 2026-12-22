@@ -311,6 +311,8 @@ describe("registerPreActionHooks", () => {
   it.each([
     ["gateway --token secret call health --json", true],
     ["gateway --port 19083 health --json", false],
+    ["logs", true],
+    ["logs --follow --json", true],
     ["message send --json", true],
   ] as const)("defers config preparation for %s", async (args, skipsPlugins) => {
     await parse(args.split(" "));

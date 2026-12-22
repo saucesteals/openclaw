@@ -49,6 +49,7 @@ export function registerPreActionCommandFixtures(programLocal: Command): void {
     "-m, --message <text>",
   );
   command(programLocal, "status", ["--json"]);
+  command(programLocal, "logs", ["--follow", "--json"]);
   const runOptions = ["--allow-unconfigured", "--force", "--reset"];
   const gateway = command(programLocal, "gateway", [
     "--port <port>",
